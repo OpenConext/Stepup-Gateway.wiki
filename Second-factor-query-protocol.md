@@ -27,7 +27,9 @@ These systems are application gateways used by the organisation to control acces
 As noted above the authentication of the user by the Stepup-Gateway *must* be performed from a webbrowser. A difference with the authentication process currently offered by the GW is that the service now must communicate the identity of the user to the GW. A similar situation exists for Tiqr authentication between the GW and the Tiqr authentication server. The solution implemented there uses a SAML AuthnRequest with a Subject element.
 
 The Subject[^samlcore-Subject] element is optional in an AuthnRequest. The GW uses it to request authentication for specific user. To allow an external service to the same, we will use the same mechanism. To indicate the type of second factor requested the SP can use the RequestedAuthnContext[^sanmcore-RequestedAuthnContext] element in the AuthnRequest. This means that the service will be a SAML 2.0 Service Provider (SP).
- 
+
+### AuthnRequest 
+
 To make the second factor authentication request the SP must meet the same SAML requirements as currently in force:
 - AuthnRequests must be send to de GW using the `urn:oasis:names:tc:SAML:2.0:bindings:HTTP-Redirect`[^HTTP-Redirect] binding.
 - AuthnRequests must be signed using `http://www.w3.org/2001/04/xmldsig-more#rsa-sha256`. Note that the `HTTP-Redirect` does not use XML Signatures.
@@ -51,10 +53,12 @@ Example SAML AuthnRequest from the SP to the Stepup-Gateway requesting authentic
         <saml:NameID Format="urn:oasis:names:tc:SAML:1.1:nameid-format:unspecified">urn:collab:some-organisation.example.org:m1234567890</saml:NameID>
     </saml:Subject>
     <samlp:RequestedAuthnContext>
-        <saml:AuthnContextClassRef>http://stepup.example.org/second-factor/level2</saml:AuthnContextClassRef>
+        <saml:AuthnContextClassRef>http://stepup.example.org/verified-second-factor/level2</saml:AuthnContextClassRef>
     </samlp:RequestedAuthnContext>    
 </samlp:AuthnRequest>
 ```
+
+### SAML Response
 
 The result of a successful authentication is a SAML Response
 
@@ -68,7 +72,7 @@ Example Response:
                 Destination="https://application-gateway.some-organisation.example.org/consume-assertion"
                 InResponseTo="_zQIibz9FKixdlgX8/E7bHqE29wfatcgbsPdVn0NN"
                 >
-    <saml:Issuer>https://gw.stepup.example.org/metadata</saml:Issuer>
+    <saml:Issuer>https://gw.stepup.example.org/second-factory-only/metadata</saml:Issuer>
     <samlp:Status>
         <samlp:StatusCode Value="urn:oasis:names:tc:SAML:2.0:status:Success" />
     </samlp:Status>
@@ -78,7 +82,7 @@ Example Response:
                     Version="2.0"
                     IssueInstant="2016-03-10T15:09:25Z"
                     >
-        <saml:Issuer>https://sa-gw.test.surfconext.nl/gssp/tiqr/metadata</saml:Issuer>
+        <saml:Issuer>https://gw.stepup.example.org/second-factory-only/metadata</saml:Issuer>
         <ds:Signature xmlns:ds="http://www.w3.org/2000/09/xmldsig#">
             <ds:SignedInfo>
                 <ds:CanonicalizationMethod Algorithm="http://www.w3.org/2001/10/xml-exc-c14n#" />
@@ -126,6 +130,8 @@ Example Response:
 
 The response contains a Subject of the user for which authentication was requested, this must match what the SP sent in the Request.
 
+### Errors
+
 When the GW is unable or unwilling to authenticate the user a SAML Response with a non success status is sent. In other failure scenarios a non 20x HTTP status code may be returned. The downside of using a HTTP status code is that the user is now "stranded" at the GW. This is not a good user experience. Common failure modes should therefore be handled though a SAML error response as this directs the user back to the SP. 
 
 Example error response:
@@ -151,13 +157,21 @@ SAML status codes are used to refer specific failure modes back to the SP:
 * Responder - AuthnFailed: The authentication was not successful
 * Responder - NoAuthnContext: The user could not be authenticated at the requested level 
 
-Security considerations:
+## Security considerations
 The SP needs to know the identity of the user in the Stepup-Gateway. 
 This interface allows a SP to test for the existence of an user identifier at the stepup gateway. When used in combination with openconxet the identifiers organisation+uid. This makes finding uder identifiers by guessing feasible.
 The SP can initiate authentication without a user present. For  authentications that incur costs. for SMS authentication that means an SP can trigger the sending of an SMS to the user, for tiqr authentication this means that an SP can trigger sending a push notification to the user,
 The SP can determine whether a user is able to perform stepup without the user being present.
 Because of the above it should be possible to enable the ability of the SP to query second factors on a per SP basis. Additionally, the users for which an SP may query the second factor should be limited. This can be accomplished limiting the users an SP may authenticate on a per organisation basis.
 
+### Implementation discussion
+
+* The example messages introduce a new IdP EnityID and endpoint on the gateway: `https://gw.stepup.example.org/second-factory-only/metadata`, similar to the gssp. Technically this additional endpoint is not required. We should discuss whether we want this or not. What type of authentication to use (i.e. normal stepup or second factor only) can be decided based on the RequestedAuthentication context and the EntityID of the SP involved. Having to communicate an additional set of metadata to some SPs will make it more complicated.
+I don't see the value of an SP Entity being able to use both authentications types, so we could limit an SP to only one type (i.e. normal stepup or second factor only)
+
+* The authentication context identifiers include a "level". E.g.: http://stepup.example.org/verified-second-factor/level2. I'm avoiding the use "loa" here to clearly differentiate them. The actual identifiers should be configurable just like the existing loa ones are now. Each second factor type maps to an level. It makes sense to have the same two levels by default (level2: sms&tiqr; level3: yubikey&u2f) as we have defined for loa. The same mapping behaviour should occur as for loa. I.e. a request for a level2 token authentication can be fulfilled by a level3 token authentication.
+
+* 2nd factor only authentications muse be distinguishable from normal setup authentications in the authentication log.
 
 [^samlcore-Subject]: See the description of the AuthnRequest element in the [https://docs.oasis-open.org/security/saml/v2.0/saml-core-2.0-os.pdf](SAML 2.0 Core specification), section 3.4.1, line 2017
 
