@@ -164,7 +164,7 @@ The SP can initiate authentication without a user present. For  authentications 
 The SP can determine whether a user is able to perform stepup without the user being present.
 Because of the above it should be possible to enable the ability of the SP to query second factors on a per SP basis. Additionally, the users for which an SP may query the second factor should be limited. This can be accomplished limiting the users an SP may authenticate on a per organisation basis.
 
-### Implementation discussion
+## Implementation discussion
 
 * The example messages introduce a new IdP EnityID and endpoint on the gateway: `https://gw.stepup.example.org/second-factory-only/metadata`, similar to the gssp. Technically this additional endpoint is not required. We should discuss whether we want this or not. What type of authentication to use (i.e. normal stepup or second factor only) can be decided based on the RequestedAuthentication context and the EntityID of the SP involved. Having to communicate an additional set of metadata to some SPs will make it more complicated.
 I don't see the value of an SP Entity being able to use both authentications types, so we could limit an SP to only one type (i.e. normal stepup or second factor only)
