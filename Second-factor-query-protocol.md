@@ -160,9 +160,9 @@ SAML status codes are used to refer specific failure modes back to the SP:
 ## Security considerations
 The SP needs to know the identity of the user in the Stepup-Gateway. 
 This interface allows a SP to test for the existence of an user identifier at the stepup gateway. When used in combination with OpenConext the identifiers organisation+uid. This makes finding user identifiers by guessing feasible.
-The SP can initiate authentication without a user present. For  authentications that incur costs. for SMS authentication that means an SP can trigger the sending of an SMS to the user, for tiqr authentication this means that an SP can trigger sending a push notification to the user,
+The SP can initiate authentication without a user present. For  authentications that incur costs. for SMS authentication that means an SP can trigger the sending of an SMS to the user, for tiqr authentication this means that an SP can trigger sending a push notification to the user.
 The SP can determine whether a user is able to perform stepup without the user being present.
-Because of the above it should be possible to enable the ability of the SP to query second factors on a per SP basis. Additionally, the users for which an SP may query the second factor should be limited. This can be accomplished limiting the users an SP may authenticate on a per organisation basis.
+Because of the above it should be possible to enable the ability of the SP to query second factors on a per IdP / institution basis. Additionally, the users for which an SP may query the second factor should be limited. This can be accomplished limiting the users an SP may authenticate on a per organisation basis.
 
 ## Implementation discussion
 
