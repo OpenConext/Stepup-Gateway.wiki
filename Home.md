@@ -4,4 +4,4 @@ Welcome to the Stepup-Gateway wiki!
 
 ## RFCs
 
-[Second factor query protocol](Second-factor-query-protocol.md)
+[Second factor query protocol](Second-factor-query-protocol)
