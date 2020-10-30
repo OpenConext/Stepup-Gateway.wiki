@@ -5,4 +5,4 @@ Welcome to the Stepup-Gateway wiki!
 ## RFCs
 
 * [Second factor query protocol](Second-factor-query-protocol)
-* [Sending user email attribute during GSSP enrollment](Sending-user-email-attribute-during-GSSP-enrollment)
+* [Sending user attributes during GSSP enrollment](Sending-user-attributes-during-GSSP-enrollment)
