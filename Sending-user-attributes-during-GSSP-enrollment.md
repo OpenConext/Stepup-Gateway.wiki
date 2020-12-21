@@ -14,13 +14,15 @@ According to the SAML specification the "SAML extension elements MUST be namespa
 
 We propose to add a new UserAttributes element. When present in the Extensions element, this element contains a list of one or more saml:Attribute elements for the GSSP. This allows the Stepup-Gateway to put selected SAML Attributes in the AuthnRequest.
 
-Although a XML Schema is not required for the `urn:mace:surf.nl:stepup:gssp-exstensions` schema, it is useful to have one for documentation purposes:
+Update 21-12-2020: Fix a typo is the extention's namespace identifier in the schema.
+
+Although a XML Schema is not required for the `urn:mace:surf.nl:stepup:gssp-extensions` schema, it is useful to have one for documentation purposes:
 
 ```
 <?xml version="1.0" encoding="UTF-8"?>
 <xs:schema xmlns:xs="http://www.w3.org/2001/XMLSchema"
-    targetNamespace="urn:mace:surf.nl:stepup:gssp-exstensions"
-    xmlns:gssp="urn:mace:surf.nl:stepup:gssp-exstensions"
+    targetNamespace="urn:mace:surf.nl:stepup:gssp-extensions"
+    xmlns:gssp="urn:mace:surf.nl:stepup:gssp-extensions"
     xmlns:saml="urn:oasis:names:tc:SAML:2.0:assertion" 
     elementFormDefault="unqualified"
     attributeFormDefault="unqualified" 
